@@ -174,6 +174,9 @@ describe('FilterPanel - callback properties', () => {
         // 空文字は React が同値と判断してイベントを発火しないケースがあるため 1 文字以上
         fc.string({ minLength: 1, maxLength: 50 }),
         (state, newValue) => {
+          // React は value が変わらない change イベントを発火しないため、
+          // state.search と newValue が同一のケースは対象外
+          fc.pre(state.search !== newValue);
           const setSearch = vi.fn();
           const { unmount, container } = render(
             <FilterPanel
