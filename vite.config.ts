@@ -2,6 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const useCircleCiCoverage = Boolean(process.env.CIRCLECI_COVERAGE)
+// Smarter Testing など、呼び出し側が atom ごとの junit 出力先を指定できるよう
+// 環境変数でパスを上書き可能にする。未指定時は従来通り test-results/junit.xml。
+const junitOutputFile = process.env.VITEST_JUNIT_OUTPUT_FILE ?? 'test-results/junit.xml'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -21,7 +24,7 @@ export default defineConfig({
       : {
           // CI では junit レポーターで XML を出力、ローカルでは verbose のみ
           reporters: process.env.CI
-            ? [['verbose'], ['junit', { outputFile: 'test-results/junit.xml', suiteName: 'PBT Suite' }]]
+            ? [['verbose'], ['junit', { outputFile: junitOutputFile, suiteName: 'PBT Suite' }]]
             : ['verbose'],
         }),
     coverage: {
